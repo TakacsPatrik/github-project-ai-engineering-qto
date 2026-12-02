@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AI-Assisted Engineering Drawing Extraction &amp; Quotation Workbench</title>
+  <meta name="description" content="Hybrid 2D CAD vector-geometry and multimodal AI pilot for automated engineering quantity take-off and quotation generation" />
+  <style>
+    :root{
+      --bg: #0b0f17;
+      --paper: #111827;
+      --paper-light: #1f2937;
+      --paper-lighter: #374151;
+      --text:#e5e7eb;
+      --muted:#94a3b8;
+      --border:#1f2937;
+      --accent:#60a5fa;
+      --radius:14px;
+      --shadow:0 6px 18px rgba(0,0,0,.35);
+      --mono: ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono","Courier New",monospace;
+      --sans: ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Ubuntu,Cantarell,"Noto Sans","Helvetica Neue",Arial;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:var(--sans);background:var(--bg);color:var(--text)}
+
+    header{position:sticky;top:0;z-index:40;background:#111827cc;backdrop-filter:blur(8px);border-bottom:1px solid rgba(148,163,184,.2)}
+    .top{width:min(1100px,94vw);margin:0 auto;display:flex;align-items:center;gap:14px;padding:10px 0}
+    .dot{width:10px;height:10px;border-radius:999px;background:var(--accent)}
+    .title{font-weight:700;color:var(--text)}
+
+    .container{width:min(1100px,94vw);margin:24px auto}
+    .notebook{display:grid;gap:18px}
+
+    .cell{
+      display:grid;grid-template-columns:92px 1fr;gap:0;
+      background:var(--paper);
+      border:1px solid rgba(148,163,184,.25);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      overflow:hidden;
+    }
+    .gutter{
+      border-right:1px solid rgba(148,163,184,.15);
+      background:var(--paper-light);
+      padding:16px 12px;
+      display:flex;flex-direction:column;align-items:flex-end;justify-content:flex-start;gap:10px;
+    }
+    .prompt{font-family:var(--mono);font-size:13px;color:var(--muted)}
+    .label{font-size:12px;color:var(--muted);border:1px solid rgba(148,163,184,.25);padding:4px 8px;border-radius:8px;background:var(--paper-lighter);text-align:center;width:100%;}
+    .content{padding:20px 24px}
+
+    .content h1{font-size:26px;margin:0 0 16px;color:var(--text);border-bottom:1px solid var(--border);padding-bottom:10px;}
+    .content h2{font-size:20px;margin:24px 0 10px;color:var(--accent)}
+    .content p{margin:0 0 14px;line-height:1.7;color:var(--text);text-align:justify;}
+    .content ul{margin:0 0 14px 1.5rem;line-height:1.7;text-align:justify;}
+    .content li{margin-bottom:8px;}
+    .content code{font-family:var(--mono);background:var(--paper-light);border:1px solid rgba(148,163,184,.25);padding:.15rem .4rem;border-radius:6px;color:var(--accent);font-size:0.9em;}
+
+    figure{margin:0}
+    .imgwrap{display:block;overflow:hidden;border-radius:8px;border:1px solid rgba(148,163,184,.25)}
+    .imgwrap img, .imgwrap video{display:block;width:100%;height:auto}
+    figcaption{margin-top:10px;color:var(--muted);font-size:14px;text-align:center;font-style:italic;}
+
+    @media (max-width:860px){ .cell{grid-template-columns:72px 1fr} .content{padding:16px} }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="top">
+      <span class="dot" aria-hidden="true"></span>
+      <div class="title">AI-Assisted Engineering Drawing Extraction &amp; Quotation Workbench</div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="notebook">
+
+      <section class="cell">
+        <div class="gutter">
+          <div class="prompt">In [1]:</div>
+          <div class="label">Text</div>
+        </div>
+        <div class="content">
+          <h1>Problem Statement &amp; Vision</h1>
+
+          <h2>The Challenge: Manual Quantity Take-Off from Complex Engineering Packages</h2>
+          <p>Preparing accurate, binding quotations for utility connection projects requires engineers to manually inspect and cross-reference heterogeneous documentation: multi-sheet CAD drawings (site plans, longitudinal profiles, fittings schematics, and chamber details), technical specifications, and official permits. Translating all of these sources into consistent earthwork volumes, surface restoration layers, materials, and labor estimates is time-consuming and highly sensitive to small oversights.</p>
+
+          <h2>Why Standalone Vision AI Is Not Enough</h2>
+          <p>Applying off-the-shelf Vision-Language Models (VLMs) directly to dense engineering drawings quickly reveals their limitations. Without geometric grounding, general-purpose models are prone to spatial hallucinations—such as inventing nonexistent road crossings, misreading nearby utility lines, or overlooking fine-print elevation tables. In an engineering and financial context, unverified guesses are unacceptable.</p>
+
+          <h2>The Pilot Goal: A Transparent Decision-Support Workbench</h2>
+          <p>I designed this <strong>MVP / Pilot</strong> project to bridge the gap between raw engineering documentation and auditable cost estimation. Rather than replacing engineering judgment with a black box, the goal was to build an end-to-end decision-support workbench that extracts structured project facts, generates transparent quotations for multiple execution scopes (<em>with</em> and <em>without earthwork</em>), and keeps the engineer in full control of every assumption.</p>
+        </div>
+      </section>
+
+      <section class="cell">
+        <div class="gutter">
+          <div class="prompt">In [2]:</div>
+          <div class="label">Text</div>
+        </div>
+        <div class="content">
+          <h1>Hybrid Drawing Analysis: 2D Vector Grounding &amp; Multimodal AI</h1>
+
+          <h2>Anchoring Vision Models to Deterministic CAD Geometry</h2>
+          <p>To eliminate spatial hallucinations on digital engineering drawings, I developed a hybrid extraction pipeline that combines deterministic 2D vector geometry analysis with multimodal AI interpretation. Key spatial elements—such as the planned utility route, exact segment lengths, and verified intersections with existing underground utilities—are established geometrically from the drawing structure before being passed to the visual reasoning layer.</p>
+
+          <h2>Multi-Sheet Understanding Across Site Plans &amp; Profiles</h2>
+          <p>Critical project parameters are rarely confined to a single page. The system processes site plans, longitudinal elevation profiles, material schematics, and narrative specifications in a coordinated workflow. High-resolution spatial zoning and targeted visual inspection allow the AI layer to accurately read stationing tables, cover depths, surface transitions, and crossing clearances directly from complex engineering sheets.</p>
+        </div>
+      </section>
+
+      <section class="cell">
+        <div class="gutter">
+          <div class="prompt">Out [1]:</div>
+          <div class="label" style="color:var(--accent);">Image</div>
+        </div>
+        <div class="content">
+          <figure>
+            <div class="imgwrap">
+              <img src="cad_2d_vector_geometry.png" alt="2D CAD vector geometry overlay and synchronized cross-section bar" />
+            </div>
+            <figcaption>Figure 1: Deterministic 2D vector geometry overlay on a site plan (V1), isolating the planned connection route and verified utility crossing alongside a synchronized alignment bar.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="cell">
+        <div class="gutter">
+          <div class="prompt">Out [2]:</div>
+          <div class="label" style="color:var(--accent);">Image</div>
+        </div>
+        <div class="content">
+          <figure>
+            <div class="imgwrap">
+              <img src="v2_profile_grid_analysis.png" alt="Longitudinal profile visual inspection with spatial reference grid" />
+            </div>
+            <figcaption>Figure 2: Structured visual inspection of a longitudinal elevation profile (V2) using spatial reference zoning for accurate high-resolution extraction.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="cell">
+        <div class="gutter">
+          <div class="prompt">Out [3]:</div>
+          <div class="label" style="color:var(--accent);">Image</div>
+        </div>
+        <div class="content">
+          <figure>
+            <div class="imgwrap">
+              <img src="v2_ai_extracted_profile.png" alt="Structured elevation, surface, and crossing table extracted from V2 profile" />
+            </div>
+            <figcaption>Figure 3: Structured stationing table, cover depths, surface zones, and underground utility crossings extracted automatically from the longitudinal profile.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="cell">
+        <div class="gutter">
+          <div class="prompt">In [3]:</div>
+          <div class="label">Text</div>
+        </div>
+        <div class="content">
+          <h1>Cross-Document Validation &amp; Reconciled Ground Facts</h1>
+
+          <h2>Resolving Discrepancies Before Cost Estimation</h2>
+          <p>In real-world engineering folders, narrative technical descriptions and individual drawing sheets do not always agree down to the last detail. To prevent conflicting inputs from corrupting downstream calculations, I built a cross-document reconciliation layer that verifies findings across text specifications and multi-sheet drawings, resolving ambiguities into a single, consistent set of engineering ground facts.</p>
+
+          <h2>Full Visibility into Extracted Assumptions</h2>
+          <p>Every reconciled parameter—pipe dimensions, main line material, trench depth, surface type, chamber dimensions, and bill-of-materials items—is exposed transparently in a dedicated review tab. Engineers can trace where each number originated before reviewing or finalizing the cost breakdown.</p>
+        </div>
+      </section>
+
+      <section class="cell">
+        <div class="gutter">
+          <div class="prompt">Out [4]:</div>
+          <div class="label" style="color:var(--accent);">Image</div>
+        </div>
+        <div class="content">
+          <figure>
+            <div class="imgwrap">
+              <img src="extracted_ground_facts.png" alt="Consolidated ground facts extracted from specifications and drawings" />
+            </div>
+            <figcaption>Figure 4: Reconciled engineering ground facts consolidated from technical specifications and multi-sheet drawings (V1–V4) prior to quantity take-off.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="cell">
+        <div class="gutter">
+          <div class="prompt">In [4]:</div>
+          <div class="label">Text</div>
+        </div>
+        <div class="content">
+          <h1>Engineering Workbench, Human-in-the-Loop &amp; Auditable Export</h1>
+
+          <h2>Interactive Quotation Dashboard (FastAPI)</h2>
+          <p>To make the pipeline genuinely usable in day-to-day workflows, I wrapped the entire engine in a <code>FastAPI</code> web workbench. The dashboard presents executive KPI cards, cost category distributions, geometric trench volume balances, and complete itemized tables for both quotation variants (<em>with earthwork</em> and <em>without earthwork</em>)—with clear formula explanations attached to every line item.</p>
+
+          <h2>Human-in-the-Loop Control &amp; Formula-Driven Excel Export</h2>
+          <p>Because real construction sites always involve nuances that require expert judgment, the workbench is built around human-in-the-loop interaction:</p>
+          <ul>
+            <li><strong>Inline adjustments &amp; range toggles:</strong> Engineers can modify quantities directly in the table or switch between calculated estimate bands with a single click.</li>
+            <li><strong>Engineering quick-editor:</strong> Core geometric, surface, and labor/machinery parameters can be overridden with documented justification and recalculated deterministically on the spot.</li>
+            <li><strong>Auditable Excel output:</strong> One click exports a styled <code>.xlsx</code> workbook populated with live Excel formulas and audit notes, ready for internal review or client delivery.</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="cell">
+        <div class="gutter">
+          <div class="prompt">Out [5]:</div>
+          <div class="label" style="color:var(--accent);">Image</div>
+        </div>
+        <div class="content">
+          <figure>
+            <div class="imgwrap">
+              <img src="workbench_quote_with_earthwork.png" alt="Workbench executive summary and quotation with earthwork" />
+            </div>
+            <figcaption>Figure 5: Executive summary and itemized quotation workbench for the full-scope ("with earthwork") variant, displaying cost distribution, trench volume balance, and validation accuracy.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="cell">
+        <div class="gutter">
+          <div class="prompt">Out [6]:</div>
+          <div class="label" style="color:var(--accent);">Image</div>
+        </div>
+        <div class="content">
+          <figure>
+            <div class="imgwrap">
+              <img src="workbench_quote_without_earthwork.png" alt="Workbench quotation without earthwork showing exact item alignment" />
+            </div>
+            <figcaption>Figure 6: Utility-only ("without earthwork") quotation view illustrating exact line-item and net-cost alignment against historical reference quotations.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="cell">
+        <div class="gutter">
+          <div class="prompt">Out [7]:</div>
+          <div class="label" style="color:var(--accent);">Image</div>
+        </div>
+        <div class="content">
+          <figure>
+            <div class="imgwrap">
+              <img src="engineering_quick_editor.png" alt="Human-in-the-loop engineering quick-editor panel" />
+            </div>
+            <figcaption>Figure 7: Human-in-the-loop engineering quick-editor for structured parameter overrides, justification notes, and instant deterministic recalculation.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="cell">
+        <div class="gutter">
+          <div class="prompt">In [5]:</div>
+          <div class="label">Text</div>
+        </div>
+        <div class="content">
+          <h1>Pilot Results &amp; Future Research Roadmap (MVP / Pilot Status)</h1>
+
+          <h2>Validation on Real-World Engineering Projects</h2>
+          <p>It is important to emphasize that this solution is currently an <strong>MVP / Pilot</strong>. Even at this pilot stage, strict blind evaluation against real historical engineering projects demonstrated strong practical reliability:</p>
+          <ul>
+            <li><strong>Geometric precision:</strong> Consistent centimeter-level route length accuracy across all tested CAD-exported site plans, effectively eliminating false road- and utility-crossing hallucinations.</li>
+            <li><strong>Quotation accuracy:</strong> Single-digit median net-cost variance (~7%) across both quotation variants, with ~90% average line-item alignment on utility-only scopes.</li>
+            <li><strong>Data-driven calibration:</strong> A complementary statistical and ML study across more than 260 historical quotations confirmed substantial error reductions over static baseline heuristics.</li>
+          </ul>
+
+          <h2>Planned Evolution: Utility-Sector Generalization &amp; Scanned Drawings</h2>
+          <p>The current pilot validates the core hybrid concept and serves as the foundation for a deeper, long-term engineering and research roadmap. My planned next milestones focus on two key directions:</p>
+          <ul>
+            <li><strong>Generalization across the utility sector:</strong> Evolving the architecture from a single-utility pilot into a modular, sector-wide framework adaptable to diverse linear infrastructure and municipal utility domains.</li>
+            <li><strong>Full support for scanned drawings:</strong> Extending the visual-geometric extraction pipeline so that legacy scanned and rasterized blueprints—not only native digital CAD exports—can be interpreted and verified with full reliability.</li>
+          </ul>
+        </div>
+      </section>
+
+    </div>
+  </main>
+</body>
+</html>
